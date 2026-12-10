@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Europa 2027 A&amp;M</title>
+<meta name="claude:search" content="Calendario interactivo de un viaje de 26 días por Europa y Marruecos. Cada día se toca para ver el plan, los vuelos como pase de abordar, dónde dormir, opciones de hotel y el gasto. Incluye presupuesto por categoría, lista de vuelos y pendientes. Itinerario de viaje, planificador, travel planner.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,500..900&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: a travel planner for two
+   IDEA a boarding-pass + passport stamp book: each city a colour, each flight a ticket stub
+   PICTURE the route ribbon: stops in order, each segment as wide as its nights
+   COLOUR white ground, ink navy-black, five city colours carry everything
+   TYPE Archivo (condensed, heavy) + Instrument Sans
+   LAYOUT title + figures, route ribbon full width, then calendar beside a sticky day ticket; phone stacks */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#121417);--ink:light-dark(#16181d,#eceef2);--mute:light-dark(#5d6470,#a2a9b5);--line:light-dark(#e3e5ea,#2b2f36);--card:light-dark(#f6f7f9,#1b1e23);
+--mad:light-dark(#c2481b,#ff8a5c);--madb:light-dark(#fbe6dc,#3a2219);
+--lon:light-dark(#6a3fa6,#b99af0);--lonb:light-dark(#ece3f8,#2c2340);
+--nap:light-dark(#215e9e,#7fb5f0);--napb:light-dark(#dcebfa,#18293d);
+--ama:light-dark(#2f7a3a,#8fd47a);--amab:light-dark(#e2f1dc,#1f3019);
+--rom:light-dark(#9c2f4a,#f08aa3);--romb:light-dark(#f7e0e6,#3a1c24);
+--rak:light-dark(#a8700a,#f2c14e);--rakb:light-dark(#fbefd2,#382c12);
+--air:light-dark(#4b5160,#b5bbc6);--airb:light-dark(#eceef1,#23262c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(22px,3.5vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3,.disp{font-family:Archivo,sans-serif;font-stretch:80%;letter-spacing:-.02em;line-height:1.05;margin:0}
+h1{font-size:clamp(38px,6vw,56px);font-weight:900}
+h2{font-size:clamp(26px,3.4vw,34px);font-weight:800;margin-bottom:14px}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:18px}
+.sub{color:var(--mute);margin:6px 0 0}
+.kpis{display:flex;flex-wrap:wrap;gap:10px 28px}
+.kpi b{display:block;font:800 clamp(26px,3.4vw,34px)/1 Archivo,sans-serif;font-stretch:80%;white-space:nowrap}
+.kpi span{font-size:13px;color:var(--mute)}
+/* route ribbon */
+.route{display:flex;margin-top:26px;border-radius:14px;overflow:hidden;min-height:118px}
+.seg{position:relative;padding:12px 12px 10px;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;border:0;text-align:left;font:inherit;color:#fff;transition:filter .15s}
+.seg:hover{filter:brightness(1.08)}
+.seg{overflow:hidden}.seg .sh{display:none}
+.seg b{font:800 clamp(17px,2.2vw,26px)/1 Archivo,sans-serif;font-stretch:78%}
+.seg small{font-size:13px;opacity:.92;white-space:nowrap}
+.seg .n{font:800 clamp(26px,3.6vw,44px)/1 Archivo,sans-serif;font-stretch:75%;opacity:.9}
+.seg+.seg::before{content:"";position:absolute;left:-7px;top:50%;width:14px;height:14px;margin-top:-7px;background:var(--bg);border-radius:50%}
+.endcap{flex:0 0 74px;background:var(--airb);color:var(--ink);display:flex;flex-direction:column;justify-content:center;align-items:center;font-size:13px;gap:2px}
+.endcap b{font:800 18px Archivo,sans-serif;font-stretch:80%}
+/* main */
+.main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:28px;align-items:start}
+.dow,.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.dow div{text-align:center;font-size:13px;color:var(--mute);padding-bottom:4px}
+.day{position:relative;border:2px solid transparent;border-radius:12px;padding:8px 4px 7px;text-align:center;cursor:pointer;background:var(--c-b);color:var(--c);font:inherit;min-height:86px;display:flex;flex-direction:column;align-items:center;gap:1px;transition:transform .12s}
+.day:hover{transform:translateY(-2px)}
+.day .d{font:800 22px/1.05 Archivo,sans-serif;font-stretch:85%}
+.day .d small{font:500 11px "Instrument Sans";color:var(--mute);margin-left:2px}
+.day .cty{font-size:13px;white-space:nowrap}
+.day .hr{font-size:11px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.day .nt{font-size:11px;font-weight:600;color:var(--bg);border-radius:99px;padding:0 6px;white-space:nowrap;margin-top:2px}
+.day .amt{font-weight:700;font-size:14px;margin-top:auto;font-variant-numeric:tabular-nums}
+.day.work{border-style:dashed;border-color:var(--c)}
+.day.fly{box-shadow:inset 0 0 0 2px var(--c)}
+.day.sel{outline:3px solid var(--ink);outline-offset:2px}
+.day.pre{background:none;cursor:default;color:var(--mute)}
+.day.pre:hover{transform:none}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:14px;font-size:13px;color:var(--mute)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+/* day ticket */
+.ticket{position:sticky;top:12px;background:var(--c-b);border-radius:18px;overflow:hidden;color:var(--ink)}
+.t-head{background:var(--c);color:var(--bg);padding:16px 18px 14px;display:flex;justify-content:space-between;align-items:start;gap:10px}
+.t-head h3{font-size:clamp(30px,4vw,40px);font-weight:900}
+.t-head p{margin:2px 0 0;font-size:15px;opacity:.92}
+.nav{display:flex;gap:6px}
+.nav button{width:40px;height:40px;border-radius:50%;border:0;background:color-mix(in srgb,var(--bg) 22%,transparent);color:var(--bg);font-size:18px;cursor:pointer}
+.nav button:hover{background:color-mix(in srgb,var(--bg) 35%,transparent)}
+.nav button:disabled{opacity:.35;cursor:default}
+.t-body{padding:16px 18px 18px;display:grid;gap:14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:13px;font-weight:600;padding:3px 10px;border-radius:99px;background:var(--bg);color:var(--c)}
+.stub{background:var(--bg);border-radius:12px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;padding:14px;position:relative;border-left:5px solid var(--c)}
+.stub .code{font:900 clamp(24px,3vw,30px)/1 Archivo,sans-serif;font-stretch:80%}
+.stub .t{font-size:14px;color:var(--mute);white-space:nowrap}
+.stub .mid{text-align:center;font-size:13px;color:var(--mute)}
+.stub .mid .pl{font-size:22px;color:var(--c)}
+.stub .r{text-align:right}
+.stubf{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;border-top:1px dashed var(--line);padding-top:9px;font-size:14px}
+.stubf b{white-space:nowrap}
+.blk h4{margin:0 0 6px;font-size:13px;font-weight:600;color:var(--mute)}
+.blk ul{margin:0;padding-left:18px}
+.blk li{margin:2px 0}
+.hot{display:grid;gap:6px}
+.hot a{display:grid;grid-template-columns:minmax(0,1fr) max-content max-content;gap:12px;align-items:center;background:var(--bg);border-radius:10px;padding:9px 12px;color:var(--ink);text-decoration:none;border:1px solid transparent}
+.hot a:hover{border-color:var(--c)}
+.hot .hn{font-weight:700;color:var(--c)}
+.hot em{font-style:normal;font-size:12px;font-weight:600;color:var(--bg);background:var(--c);border-radius:99px;padding:1px 7px;margin-left:4px;white-space:nowrap;display:inline-block;text-decoration:none}
+.hot small{display:block;font-size:13px;font-weight:400;color:var(--mute)}
+.hot .hp{text-align:right;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.hnote{font-size:13px;color:var(--mute);margin:6px 0 0}
+@media(max-width:480px){.hot a{grid-template-columns:minmax(0,1fr) max-content}.hot .hp+.hp{grid-column:2}}
+.money{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.money div{background:var(--bg);border-radius:10px;padding:10px 12px}
+.money b{display:block;font:800 22px/1.1 Archivo,sans-serif;font-stretch:85%;white-space:nowrap}
+.money span{font-size:13px;color:var(--mute)}
+.ojo{background:var(--bg);border-radius:10px;padding:10px 12px;font-size:14px;border-left:4px solid var(--mad)}
+/* below */
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:36px}
+.row{display:grid;grid-template-columns:minmax(9em,14em) minmax(0,1fr) max-content;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}
+.row .lab small{display:block;color:var(--mute);font-size:13px}
+.bar{height:14px;border-radius:4px;background:var(--ink)}
+.row .v{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap;text-align:right}
+.row.tot{border-bottom:0;font-weight:700}
+.row.tot .v{font:800 24px Archivo,sans-serif;font-stretch:85%}
+.cityrow{display:flex;height:34px;border-radius:8px;overflow:hidden;margin:6px 0 8px}
+.cityrow div{display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden}
+.fl{display:grid;grid-template-columns:5px minmax(0,1fr) max-content;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.fl:hover .fn{text-decoration:underline}
+.fl .sw{align-self:stretch;border-radius:3px}
+.fl small{display:block;color:var(--mute);font-size:14px}
+.fl .v small{font-weight:400;text-align:right}
+.fl .v{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.todo label{display:flex;gap:10px;align-items:start;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.todo input{width:20px;height:20px;margin-top:2px;accent-color:var(--bcn);flex:none}
+.todo input:checked+span{color:var(--mute);text-decoration:line-through}
+.note{font-size:13px;color:var(--mute);margin-top:10px}
+@media(max-width:900px){.main{grid-template-columns:minmax(0,1fr)}.ticket{position:static}.cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.day .hr{font-size:10px;letter-spacing:-.02em}.seg .lg{display:none}.seg .sh{display:block;font-size:14px}.seg .n{font-size:22px}.day .nw{display:none}.day{min-height:70px;padding:6px 2px;border-radius:9px}.day .d{font-size:18px}.day .cty{font-size:11px}.day .amt{font-size:12px}.dow,.grid{gap:4px}.route{min-height:96px}.seg{padding:8px 6px}.seg small{display:none}.endcap{flex-basis:44px}.endcap span{display:none}.row{grid-template-columns:minmax(0,1fr) max-content}.row .bar{grid-column:1/-1;grid-row:2}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<section class="band"><div class="wrap">
+  <div class="top">
+    <div><h1>Europa 2027</h1><p class="sub">A&amp;M · 24 mar – 18 abr</p></div>
+    <div class="kpis" id="kpis"></div>
+  </div>
+  <div class="route" id="route"></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap main">
+  <div>
+    <div class="dow"><div>Lun</div><div>Mar</div><div>Mié</div><div>Jue</div><div>Vie</div><div>Sáb</div><div>Dom</div></div>
+    <div class="grid" id="grid"></div>
+    <div class="legend" id="legend"></div>
+    <p class="note">Montos: gasto diario para los dos (comida, transporte local, actividades), en pesos colombianos. Toca un día para ver su plan.</p>
+  </div>
+  <aside class="ticket" id="ticket" aria-live="polite"></aside>
+</div></section>
+
+<section class="band" style="background:var(--card)"><div class="wrap cols">
+  <div><h2 id="btitle">Presupuesto</h2><div id="budget"></div></div>
+  <div><h2>Gasto diario por ciudad</h2><div id="bycity"></div></div>
+</div></section>
+
+<section class="band"><div class="wrap cols">
+  <div><h2>Vuelos</h2><p class="sub" style="margin:-8px 0 6px">Precios para 2 personas + 1 carry-on</p><div id="flights"></div></div>
+  <div><h2>Pendientes</h2><div class="todo" id="todo"></div>
+    <p class="note">Supuestos: dólar a $3.350, euro a $3.850, libra a $4.350. Hospedaje estimado con el promedio por noche del plan anterior; si sale más barato, la diferencia va a imprevistos.</p></div>
+</div></section>
+
+<script>
+{
+const C={mad:['Madrid','Mad'],lon:['Londres','Lon'],nap:['Nápoles','Nap'],ama:['Costa Amalfi','Amalfi'],rom:['Roma','Roma'],rak:['Marruecos','Marr'],air:['En vuelo','✈']};
+const EUR=3850,USD=3350,BAG=25*EUR; // carry-on estimado (easyJet, Ryanair, Aeroitalia): ~25 € por vuelo
+const F=[
+ {d:'2027-03-24',a:'BOG',b:'MAD',fa:'Bogotá',fb:'Madrid',dep:'9:35 pm',arr:'jue 25 · 1:10 pm',al:'',p:null,st:'Comprado',dur:'9 h 35 min (Madrid va 6 h adelante)',to:'mad'},
+ {d:'2027-03-27',a:'MAD',b:'LON',fa:'Madrid',fb:'Londres',dep:'7:15 pm',arr:'8:50 pm',al:'Wizz Air',ref:'WQ5B5Ta',p:230850,pd:'Incluye carry-on',dur:'2 h 35 min (Londres va 1 h atrás)',to:'lon'},
+ {d:'2027-04-03',a:'LON',b:'RAK',fa:'Londres',fb:'Marrakech',dep:'6:10 pm',arr:'8:55 pm',al:'easyJet',ref:'KDT1N1Ha',usd:66.32,p:66.32*USD,pd:'Pagado (incluye carry-on)',to:'rak'},
+ {d:'2027-04-09',a:'RAK',b:'NAP',fa:'Marrakech',fb:'Nápoles',dep:'5:45 am',arr:'11:10 am',al:'Ryanair',ref:'CC7RJBa',usd:256,p:256*USD,pd:'Pagado',to:'nap',x:'Sale de madrugada: salgan al aeropuerto hacia las 3:00–3:30 am. Italia va 1 h adelante de Marruecos.'},
+ {d:'2027-04-16',a:'ROM',b:'MAD',fa:'Roma',fb:'Madrid',dep:'9:20 am',arr:'11:50 am',al:'Aeroitalia',ref:'Z4NIQYa',usd:105,p:105*USD,pd:'Pagado',to:'mad'},
+ {d:'2027-04-18',a:'MAD',b:'BOG',fa:'Madrid',fb:'Bogotá',dep:'3:15 pm',arr:'6:15 pm',dur:'10 h (Bogotá va 7 h atrás de Madrid)',al:'',p:null,st:'Comprado',to:'air'}];
+// [fecha, ciudad del día, gasto, tipo, plan[], dónde duermen, ojo, ciudad de la noche]
+const NO='Madrid · donde Juanpa y Lau (amigos)';
+const CAM='Londres · donde Camila Fontalvo (cuñada)';
+const TOUR='Incluido en el tour';
+const D=[
+ ['2027-03-24','air',0,'work',['Trabajo 9:00 am – 5:30 pm','Vuelo Bogotá → Madrid, 9:35 pm'],'En el avión'],
+ ['2027-03-25','mad',120000,'work',['Llegada a Madrid, 1:10 pm','Trabajo 3:00 pm – 11:30 pm (hora Madrid)'],NO,'Es Jueves Santo: festivo en Colombia y en Madrid. Confirma si de verdad toca trabajar.'],
+ ['2027-03-26','mad',120000,'work',['Mañana libre en Madrid','Trabajo 3:00 pm – 11:30 pm (hora Madrid)'],NO,'Es Viernes Santo: festivo en Colombia y en Madrid. Hay procesiones y comercio cerrado.'],
+ ['2027-03-27','mad',300000,'wknd',['Día en Madrid','Vuelo Madrid → Londres (Wizz), 7:15 pm','Llegada a Londres, 8:50 pm'],CAM,'','lon'],
+ ['2027-03-28','lon',300000,'wknd',['Londres'],CAM,'Domingo de Pascua.'],
+ ['2027-03-29','lon',100000,'work',['Mañana libre en Londres','Trabajo 3:00 pm – 11:30 pm (hora Londres)'],CAM,'Easter Monday: festivo en Reino Unido, mucho cerrado o con horario reducido.'],
+ ['2027-03-30','lon',100000,'work',['Mañana libre en Londres','Trabajo 3:00 pm – 11:30 pm (hora Londres)'],CAM],
+ ['2027-03-31','lon',100000,'work',['Mañana libre en Londres','Trabajo 3:00 pm – 11:30 pm (hora Londres)'],CAM],
+ ['2027-04-01','lon',300000,'vac',['Londres'],CAM],
+ ['2027-04-02','lon',300000,'vac',['Londres'],CAM],
+ ['2027-04-03','lon',300000,'wknd',['Último día en Londres','Vuelo Londres → Marrakech (easyJet), 6:10 pm','Llegada a Marrakech, 8:55 pm','El tour los recoge en el aeropuerto y los lleva al riad'],'Marrakech · noche extra antes del tour (por confirmar)','','rak'],
+ ['2027-04-04','rak',200000,'wknd',['Tour · día 1 de 5: Marrakech','Día libre para explorar la ciudad'],'Marrakech · hotel o riad del tour, desayuno incluido'],
+ ['2027-04-05','rak',200000,'vac',['Tour · día 2 de 5: Alto Atlas y Ait Ben Haddou','8:00 am salida por las montañas del Atlas y el puerto de Tizi n\'Tichka, con paradas para fotos','Cooperativa de aceite de argán','Almuerzo en Ait Ben Haddou y visita a la Kasbah (Patrimonio UNESCO, ahí grabaron Gladiator y La Momia)','Ouarzazate, la puerta del desierto','Valle de las Rosas, palmeral de Skoura y Boumalne'],'Gargantas del Dades · hotel del tour, cena y desayuno incluidos'],
+ ['2027-04-06','rak',200000,'vac',['Tour · día 3 de 5: Gargantas del Todra y desierto de Merzouga','Gargantas del Todra','Almuerzo libre (no incluido)','Dunas de Merzouga: té de bienvenida, fotos con ropa bereber y tatuaje de henna (gratis)','Caravana en camello (o quads, pagando aparte) de ~1 h al campamento','Atardecer en las dunas y sandboard','Cena bereber con música de tambores y noche de estrellas'],'Desierto de Merzouga · jaima bereber de lujo con baño y ducha, cena y desayuno incluidos'],
+ ['2027-04-07','rak',200000,'vac',['Tour · día 4 de 5: regreso a Marrakech','Amanecer en la gran duna, desayuno y ducha en el campamento','Regreso en camello o 4×4','Valle del Draa y Anti Atlas','Almuerzo en Ouarzazate','Llegada a Marrakech hacia las 7:30 pm'],'Marrakech · hotel o riad del tour, desayuno incluido'],
+ ['2027-04-08','rak',200000,'vac',['Tour · día 5 de 5: día libre en Marrakech','Sugerencias: Koutoubia, Palacio de la Bahía, zocos, Medina y plaza Jemaa el-Fna','Dormir temprano: el tour los recoge de madrugada para el vuelo de las 5:45 am'],'Marrakech · noche extra después del tour (por confirmar)'],
+ ['2027-04-09','nap',380000,'vac',['El tour los recoge en el riad y los lleva al aeropuerto (2–3 h antes)','Vuelo Marrakech → Nápoles (Ryanair), 5:45 am','Llegada a Nápoles, 11:10 am','Nápoles'],'Nápoles · noche 1 de 2'],
+ ['2027-04-10','nap',380000,'wknd',['Nápoles'],'Nápoles · noche 2 de 2'],
+ ['2027-04-11','ama',380000,'wknd',['Traslado Nápoles → Costa Amalfi (por definir: ferry o bus)','Costa Amalfi'],'Costa Amalfi · noche 1 de 3'],
+ ['2027-04-12','ama',380000,'vac',['Costa Amalfi'],'Costa Amalfi · noche 2 de 3'],
+ ['2027-04-13','ama',380000,'vac',['Costa Amalfi'],'Costa Amalfi · noche 3 de 3'],
+ ['2027-04-14','rom',380000,'vac',['Traslado Costa Amalfi → Roma (por definir)','Roma'],'Roma · noche 1 de 2'],
+ ['2027-04-15','rom',380000,'vac',['Roma'],'Roma · noche 2 de 2'],
+ ['2027-04-16','mad',320000,'vac',['Vuelo Roma → Madrid (Aeroitalia), 9:20 am','Llegada a Madrid, 11:50 am','Madrid'],NO],
+ ['2027-04-17','mad',320000,'wknd',['Último día completo en Madrid'],NO],
+ ['2027-04-18','air',150000,'wknd',['Vuelo Madrid → Bogotá, 3:15 pm','Llegada a Bogotá, 6:15 pm'],'En casa'],
+].map(r=>({id:r[0],c:r[1],g:r[2],k:r[3],plan:r[4],sleep:r[5],ojo:r[6]||'',n:r[7]||'',f:F.find(f=>f.d===r[0])}));
+
+// opciones de hotel: [nombre, link, precio por noche (COP, para los dos), nota]
+const BK='https://www.booking.com/hotel/ma/';
+const RAKX=[
+ ['Riad Dar Lakbira',BK+'riad-dar-lakbira.es.html?checkin=2027-04-03&checkout=2027-04-04&group_adults=2&no_rooms=1',200000,'con desayuno'],
+ ['Ryad Boustane',BK+'ryad-boustane.es.html?checkin=2027-04-03&checkout=2027-04-04&group_adults=2&no_rooms=1',241000,'con desayuno'],
+ ['Riad Dar Mata (medina)',BK+'riad-dar-mata-dans-la-medina-marrakesh.es.html?checkin=2027-04-03&checkout=2027-04-04&group_adults=2&no_rooms=1',251000,'con desayuno'],
+ ['Riad du Bonheur',BK+'riad-du-bonheur.es.html?checkin=2027-04-03&checkout=2027-04-04&group_adults=2&no_rooms=1',258000,'con desayuno'],
+ ['Riad Glatt K',BK+'riad-glatt-k.es.html?checkin=2027-04-03&checkout=2027-04-04&group_adults=2&no_rooms=1',347000,'con desayuno']];
+const HOT={'2027-04-03':{o:RAKX,n:2,t:'Sirven para las dos noches extra en Marrakech (3 y 8 de abril). Precio consultado para la noche del 3; el del 8 puede cambiar.'},
+ '2027-04-08':{o:RAKX,n:2,t:'Sirven para las dos noches extra en Marrakech (3 y 8 de abril). Precio consultado para la noche del 3; el del 8 puede cambiar.'}};
+const BKI='https://www.booking.com/hotel/it/';
+const NAP=[
+ ['Napoli Vitale',BKI+'napoli-vitale.es.html?checkin=2027-04-09&checkout=2027-04-11&group_adults=2&no_rooms=1',273000,'con desayuno · buena ubicación'],
+ ['Anima di Napoli (centro storico)',BKI+'anima-di-napoli-centro-storico.es.html?checkin=2027-04-09&checkout=2027-04-11&group_adults=2&no_rooms=1',314000,'sin desayuno · muy bien ubicado'],
+ ['Barbato Central 75',BKI+'barbato-central-75.es.html?checkin=2027-04-09&checkout=2027-04-11&group_adults=2&no_rooms=1',323000,'con desayuno'],
+ ['Gramsci Suites Napoli',BKI+'gramsci-suites-napoli.es.html?checkin=2027-04-09&checkout=2027-04-11&group_adults=2&no_rooms=1',339000,'desayuno: por confirmar']];
+const NAPT='Para las 2 noches en Nápoles (9 y 10 de abril). Precio consultado para la noche del 9; el del 10 puede cambiar.';
+HOT['2027-04-09']={o:NAP,n:2,t:NAPT};HOT['2027-04-10']={o:NAP,n:2,t:NAPT};
+const $=s=>document.getElementById(s);
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const cop=n=>'$'+Math.round(n).toLocaleString('es-CO');
+const k=n=>n?Math.round(n/1000)+'k':'—';
+const dt=s=>new Date(s+'T12:00:00');
+const WD=['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
+const MO=['enero','febrero','marzo','abril'];
+const vars=c=>`--c:var(--${c});--c-b:var(--${c}b)`;
+const KIND={work:'Trabajo',vac:'Vacaciones',wknd:'Fin de semana'};
+let vacN=0;D.forEach(d=>{if(d.k==='vac')d.vn=++vacN;});
+let acc=0;D.forEach(d=>{acc+=d.g;d.acc=acc;});
+
+const NIGHT=3503500/8; // promedio por noche del presupuesto anterior
+const B=[['Vuelos internos + carry-on',F.reduce((s,f)=>s+(f.p||0),0),F.filter(f=>f.p).length+' vuelos'],['Tour Marruecos',220*EUR,'220 € por los dos · 5 días y 4 noches, 4–8 abr'],['Visas UK × 2',1320000,''],['Hospedaje (estimado)',9*NIGHT,'Nápoles 2 · Amalfi 3 · Roma 2 · Marrakech 2 extra, a ~'+'$'+Math.round(NIGHT/1000)+'k la noche'],['Gasto diario',D.reduce((s,d)=>s+d.g,0),'26 días'],['Imprevistos',742334,'']];
+const TOTAL=B.reduce((s,b)=>s+b[1],0);
+
+// nights per city (route ribbon)
+const legs=[['mad',2,'25–27 mar'],['lon',7,'27 mar–3 abr'],['rak',6,'3–9 abr'],['nap',2,'9–11 abr'],['ama',3,'11–14 abr'],['rom',2,'14–16 abr'],['mad',2,'16–18 abr']];
+$('kpis').innerHTML=[['26','días'],['6','destinos'],['12','días de vacaciones'],[(TOTAL/1e6).toLocaleString('es-CO',{maximumFractionDigits:1})+' M','pesos en total']].map(x=>`<div class="kpi"><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');
+const firstDay={};D.forEach(d=>{if(!firstDay[d.c+d.id.slice(5,7)])firstDay[d.c+d.id.slice(5,7)]=d.id;});
+const legStart=['2027-03-25','2027-03-27','2027-04-03','2027-04-09','2027-04-11','2027-04-14','2027-04-16'];
+$('route').innerHTML=`<div class="endcap"><b>BOG</b><span>24 mar</span></div>`+legs.map((l,i)=>`<button class="seg" style="flex:${l[1]} 1 0;background:var(--${l[0]})" data-go="${legStart[i]}"><b class="lg">${C[l[0]][0]}</b><b class="sh">${C[l[0]][1]}</b><span class="n">${l[1]}</span><small>${l[1]===1?'noche':'noches'} · ${l[2]}</small></button>`).join('')+`<div class="endcap"><b>BOG</b><span>18 abr</span></div>`;
+
+// calendar
+const pad=(dt(D[0].id).getDay()+6)%7;
+let g='';for(let i=0;i<pad;i++){const n=22+i;g+=`<div class="day pre"><span class="d">${n}${i===0?'<small>mar</small>':''}</span></div>`;}
+g+=D.map(d=>{const x=dt(d.id),n=x.getDate(),c=d.c;return `<button class="day${d.k==='work'?' work':''}${d.f?' fly':''}" style="${vars(c)}" data-go="${d.id}" aria-label="${n} de ${MO[x.getMonth()]}"><span class="d">${n}${n===1?'<small>abr</small>':''}</span><span class="cty">${d.f&&!d.n?'✈ ':''}${c==='air'?(d.f?esc(d.f.fb.slice(0,3)):''):C[c][1]}</span>${d.f&&/\d/.test(d.f.dep)?`<span class="hr">${esc(d.f.dep)}</span>`:''}${d.n?`<span class="nt" style="background:var(--${d.n})">✈ <span class="nw">noche </span>${C[d.n][1]}</span>`:''}<span class="amt">${k(d.g)}</span></button>`}).join('');
+$('grid').innerHTML=g;
+$('legend').innerHTML=['mad','lon','rak','nap','ama','rom'].map(c=>`<span><i style="background:var(--${c})"></i>${C[c][0]}</span>`).join('')+'<span>✈ vuelo</span><span><i style="border:2px dashed var(--mute)"></i>trabajo</span>';
+
+// ticket
+let cur=D.findIndex(d=>d.id==='2027-03-27');
+function show(i,push){
+  cur=Math.max(0,Math.min(D.length-1,i));const d=D[cur],x=dt(d.id),f=d.f;
+  const t=$('ticket');t.setAttribute('style',vars(d.c));
+  const city=d.c==='air'?(f?f.fa+' → '+f.fb:'En vuelo'):C[d.c][0];
+  const chips=[KIND[d.k]];if(d.vn)chips.push(`Vacaciones · día ${d.vn} de 12`);if(f)chips.push('Día de vuelo');
+  let stub='';
+  if(f){const foot=[f.al&&`<span>Aerolínea <b>${esc(f.al)}</b></span>`,f.ref&&`<span>Reserva <b>${esc(f.ref)}</b></span>`,f.pd&&`<span>${esc(f.pd)}</span>`,`<span>${f.p?(f.usd?'<b>US$'+f.usd.toLocaleString('es-CO')+'</b> · ':'')+'Precio <b>'+cop(f.p)+'</b>':'<b>'+esc(f.st)+'</b>'}</span>`,f.dur&&`<span>${esc(f.dur)}</span>`].filter(Boolean).join('');
+   stub=`<div class="stub" style="--c:var(--${f.to==='air'?'air':f.to})"><div><div class="code">${f.a}</div><div class="t">${esc(f.fa)} · ${esc(f.dep)}</div></div><div class="mid"><div class="pl">✈</div></div><div class="r"><div class="code">${f.b}</div><div class="t">${esc(f.fb)}${f.arr?' · '+esc(f.arr):''}</div></div><div class="stubf">${foot}</div></div>`+(f.x?`<div class="ojo">${esc(f.x)}</div>`:'');}
+  t.innerHTML=`<div class="t-head"><div><h3>${WD[x.getDay()]} ${x.getDate()}</h3><p>${MO[x.getMonth()]} 2027 · ${esc(city)}${d.n?' · noche en '+C[d.n][0]:''}</p></div><div class="nav"><button id="pv" aria-label="Día anterior" ${cur?'':'disabled'}>‹</button><button id="nx" aria-label="Día siguiente" ${cur<D.length-1?'':'disabled'}>›</button></div></div>
+  <div class="t-body"><div class="chips">${chips.map(c=>`<span class="chip">${esc(c)}</span>`).join('')}</div>${stub}
+  <div class="blk"><h4>Plan del día</h4><ul>${d.plan.map(p=>`<li>${esc(p)}</li>`).join('')}</ul></div>
+  <div class="blk"><h4>Dónde duermen</h4>${esc(d.sleep)}</div>
+  ${HOT[d.id]?`<div class="blk"><h4>Opciones de hotel</h4><div class="hot">${HOT[d.id].o.map((h,j)=>`<a href="${esc(h[1])}" target="_blank" rel="noopener"><span class="hn">${esc(h[0])}${j===0?' <em>la más barata</em>':''}<small>${esc(h[3])}</small></span><span class="hp">${cop(h[2])}<small>por noche</small></span>${HOT[d.id].n>1?`<span class="hp">${cop(h[2]*HOT[d.id].n)}<small>${HOT[d.id].n} noches</small></span>`:''}</a>`).join('')}</div><p class="hnote">${esc(HOT[d.id].t)}</p></div>`:''}
+  <div class="money"><div><b>${d.g?cop(d.g):'—'}</b><span>gasto del día</span></div><div><b>${cop(d.acc)}</b><span>gasto diario acumulado de ${cop(D[D.length-1].acc)}</span></div></div>
+  ${d.ojo?`<div class="ojo"><b>Ojo:</b> ${esc(d.ojo)}</div>`:''}</div>`;
+  $('pv').onclick=()=>show(cur-1,1);$('nx').onclick=()=>show(cur+1,1);
+  document.querySelectorAll('.day.sel').forEach(e=>e.classList.remove('sel'));
+  const el=document.querySelector(`.day[data-go="${d.id}"]`);if(el)el.classList.add('sel');
+  if(push)history.replaceState(null,'','#d'+d.id.replace(/-/g,''));
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;show(D.findIndex(d=>d.id===b.dataset.go),1);if(innerWidth<900)$('ticket').scrollIntoView({behavior:'smooth',block:'start'});});
+document.addEventListener('keydown',e=>{if(e.target.matches('input'))return;if(e.key==='ArrowRight')show(cur+1,1);if(e.key==='ArrowLeft')show(cur-1,1);});
+const fromHash=()=>{const m=location.hash.match(/^#d(\d{4})(\d\d)(\d\d)$/);if(m){const i=D.findIndex(d=>d.id===`${m[1]}-${m[2]}-${m[3]}`);if(i>=0)show(i);}};
+show(cur);fromHash();addEventListener('hashchange',fromHash);
+
+// budget
+const mx=Math.max(...B.map(b=>b[1]));
+$('btitle').textContent='Presupuesto: $'+(TOTAL/1e6).toLocaleString('es-CO',{maximumFractionDigits:1})+' millones';
+$('budget').innerHTML=B.map(b=>`<div class="row"><div class="lab">${esc(b[0])}${b[2]?`<small>${esc(b[2])}</small>`:''}</div><div class="bar" style="width:${b[1]/mx*100}%"></div><div class="v">${cop(b[1])}</div></div>`).join('')+`<div class="row tot"><div class="lab">Total</div><div></div><div class="v">${cop(TOTAL)}</div></div>`;
+const byC={};D.forEach(d=>{if(d.c!=='air')byC[d.c]=(byC[d.c]||0)+d.g;});
+const air=D.filter(d=>d.c==='air').reduce((s,d)=>s+d.g,0);
+const tot=D.reduce((s,d)=>s+d.g,0);
+const cs=['mad','lon','rak','nap','ama','rom'];
+$('bycity').innerHTML=`<div class="cityrow">${cs.map(c=>`<div style="flex:${byC[c]};background:var(--${c})">${C[c][1]}</div>`).join('')}</div>`+cs.map(c=>{const n=D.filter(d=>d.c===c).length;return `<div class="row"><div class="lab">${C[c][0]}<small>${n} días · promedio ${cop(byC[c]/n)}</small></div><div class="bar" style="width:${byC[c]/Math.max(...cs.map(z=>byC[z]))*100}%;background:var(--${c})"></div><div class="v">${cop(byC[c])}</div></div>`}).join('')+`<div class="row"><div class="lab">Días de vuelo<small>24 mar y 18 abr</small></div><div></div><div class="v">${cop(air)}</div></div><div class="row tot"><div class="lab">Total</div><div></div><div class="v">${cop(tot)}</div></div>`;
+
+// flights
+$('flights').innerHTML=F.map(f=>{const x=dt(f.d);return `<div class="fl" data-go="${f.d}"><span class="sw" style="background:var(--${f.to})"></span><div><span class="fn">${esc(f.fa)} → ${esc(f.fb)}</span><small>${WD[x.getDay()].slice(0,3)} ${x.getDate()} ${MO[x.getMonth()].slice(0,3)} · ${esc(f.dep)}${f.al?' · '+esc(f.al):''}${f.ref?' · reserva '+esc(f.ref):''}</small></div><div class="v">${f.p?cop(f.p):esc(f.st)}${f.usd?`<small>US$${f.usd.toLocaleString('es-CO')}</small>`:''}</div></div>`}).join('')+`<div class="row tot"><div class="lab">Total vuelos internos</div><div></div><div class="v">${cop(B[0][1])}</div></div>`;
+
+// to-do (ticks remembered in this browser only)
+const T=[['visa','Visa UK: solicitarla apenas abra la ventana de 3 meses (finales de diciembre). Entran a Londres el 27 de marzo.'],
+  ['rak','Reservar las noches extra en Marrakech: 3 y 8 de abril (si el tour no las incluye).'],
+ ['tras','Definir traslados: Nápoles → Costa Amalfi (11 abr) y Costa Amalfi → Roma (14 abr).'],
+ ['hit','Reservar hospedaje: Nápoles (2 noches), Costa Amalfi (3) y Roma (2).'],
+ ['vac','Pedir 12 días de vacaciones: 1–2, 5–9 y 12–16 de abril.'],
+ ['ss','Revisar Semana Santa: 25 y 26 de marzo son Jueves y Viernes Santo, y el 29 es festivo en Reino Unido.']];
+let done={};try{done=JSON.parse(localStorage.getItem('eu27todo')||'{}')}catch(e){}
+$('todo').innerHTML=T.map(t=>`<label><input type="checkbox" id="t-${t[0]}" ${done[t[0]]?'checked':''}><span>${esc(t[1])}</span></label>`).join('');
+$('todo').addEventListener('change',e=>{done[e.target.id.slice(2)]=e.target.checked;try{localStorage.setItem('eu27todo',JSON.stringify(done))}catch(_){}});
+}
+</script>
