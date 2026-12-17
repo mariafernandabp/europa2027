@@ -188,7 +188,7 @@ const D=[
  ['2027-04-05','rak',200000,'vac',['Tour · día 2 de 5: Alto Atlas y Ait Ben Haddou','8:00 am salida por las montañas del Atlas y el puerto de Tizi n\'Tichka, con paradas para fotos','Cooperativa de aceite de argán','Almuerzo en Ait Ben Haddou y visita a la Kasbah (Patrimonio UNESCO, ahí grabaron Gladiator y La Momia)','Ouarzazate, la puerta del desierto','Valle de las Rosas, palmeral de Skoura y Boumalne'],'Gargantas del Dades · hotel del tour, cena y desayuno incluidos'],
  ['2027-04-06','rak',200000,'vac',['Tour · día 3 de 5: Gargantas del Todra y desierto de Merzouga','Gargantas del Todra','Almuerzo libre (no incluido)','Dunas de Merzouga: té de bienvenida, fotos con ropa bereber y tatuaje de henna (gratis)','Caravana en camello (o quads, pagando aparte) de ~1 h al campamento','Atardecer en las dunas y sandboard','Cena bereber con música de tambores y noche de estrellas'],'Desierto de Merzouga · jaima bereber de lujo con baño y ducha, cena y desayuno incluidos'],
  ['2027-04-07','rak',200000,'vac',['Tour · día 4 de 5: regreso a Marrakech','Amanecer en la gran duna, desayuno y ducha en el campamento','Regreso en camello o 4×4','Valle del Draa y Anti Atlas','Almuerzo en Ouarzazate','Llegada a Marrakech hacia las 7:30 pm'],'Marrakech · hotel o riad del tour, desayuno incluido'],
- ['2027-04-08','rak',200000,'vac',['Tour · día 5 de 5: día libre en Marrakech','Sugerencias: Koutoubia, Palacio de la Bahía, zocos, Medina y plaza Jemaa el-Fna','Dormir temprano: el tour los recoge de madrugada para el vuelo de las 5:45 am'],'Marrakech · Riad Dar Lakbira (reservado)'],
+ ['2027-04-08','rak',200000,'vac',['Tour · día 5 de 5: día libre en Marrakech','Sugerencias: Koutoubia, Palacio de la Bahía, zocos, Medina y plaza Jemaa el-Fna','Dormir temprano: el tour los recoge de madrugada para el vuelo de las 5:45 am'],'Marrakech · Casa de Marrakech (reservado)'],
  ['2027-04-09','nap',380000,'vac',['El tour los recoge en el riad y los lleva al aeropuerto (2–3 h antes)','Vuelo Marrakech → Nápoles (Ryanair), 5:45 am','Llegada a Nápoles, 11:10 am','Nápoles'],'Nápoles · noche 1 de 2'],
  ['2027-04-10','nap',380000,'wknd',['Nápoles'],'Nápoles · noche 2 de 2'],
  ['2027-04-11','ama',380000,'wknd',['Traslado Nápoles → Costa Amalfi (por definir: ferry o bus)','Costa Amalfi'],'Costa Amalfi · noche 1 de 3'],
@@ -209,8 +209,8 @@ const RAKX=[
  ['Riad Dar Mata (medina)',BK+'riad-dar-mata-dans-la-medina-marrakesh.es.html?checkin=2027-04-03&checkout=2027-04-04&group_adults=2&no_rooms=1',251000,'con desayuno'],
  ['Riad du Bonheur',BK+'riad-du-bonheur.es.html?checkin=2027-04-03&checkout=2027-04-04&group_adults=2&no_rooms=1',258000,'con desayuno'],
  ['Riad Glatt K',BK+'riad-glatt-k.es.html?checkin=2027-04-03&checkout=2027-04-04&group_adults=2&no_rooms=1',347000,'con desayuno']];
-const HOT={'2027-04-03':{o:[RAKX[0]],n:2,b:1,t:'Reservado en el Booking de Alejandro. Noches del 3 y del 8 de abril, con desayuno. Precio de referencia: $200.000 la noche.'},
- '2027-04-08':{o:[RAKX[0]],n:2,b:1,t:'Reservado en el Booking de Alejandro. Noches del 3 y del 8 de abril, con desayuno. Precio de referencia: $200.000 la noche.'}};
+const HOT={'2027-04-03':{o:[['Riad Dar Lakbira',BK+'riad-dar-lakbira.es.html?checkin=2027-04-03&checkout=2027-04-04&group_adults=2&no_rooms=1',19.75*USD,'con desayuno · US$19,75']],n:1,b:1,t:'Reservado en el Booking de Alejandro. Noche del 3 de abril.'},
+ '2027-04-08':{o:[['Casa de Marrakech',BK+'casa-de-marrakech.es.html?checkin=2027-04-08&checkout=2027-04-09&group_adults=2&no_rooms=1',52.25*USD,'US$52,25']],n:1,b:1,t:'Reservado en el Booking de Alejandro. Noche del 8 de abril.'}};
 const BKI='https://www.booking.com/hotel/it/';
 const NAP=[
  ['Napoli Vitale',BKI+'napoli-vitale.es.html?checkin=2027-04-09&checkout=2027-04-11&group_adults=2&no_rooms=1',273000,'con desayuno · buena ubicación'],
@@ -232,7 +232,7 @@ let vacN=0;D.forEach(d=>{if(d.k==='vac')d.vn=++vacN;});
 let acc=0;D.forEach(d=>{acc+=d.g;d.acc=acc;});
 
 const NIGHT=3503500/8; // promedio por noche del presupuesto anterior
-const B=[['Vuelos internos + carry-on',F.reduce((s,f)=>s+(f.p||0),0),F.filter(f=>f.p).length+' vuelos'],['Tour Marruecos',220*EUR,'220 € por los dos · 5 días y 4 noches, 4–8 abr'],['Visas UK × 2',1320000,''],['Hospedaje',2*200000+7*NIGHT,'Marrakech 2 noches reservadas ($400.000) + Nápoles 2 · Amalfi 3 · Roma 2 estimadas a ~$'+Math.round(NIGHT/1000)+'k la noche'],['Gasto diario',D.reduce((s,d)=>s+d.g,0),'26 días'],['Imprevistos',742334,'']];
+const B=[['Vuelos internos + carry-on',F.reduce((s,f)=>s+(f.p||0),0),F.filter(f=>f.p).length+' vuelos'],['Tour Marruecos',220*EUR,'220 € por los dos · 5 días y 4 noches, 4–8 abr'],['Visas UK × 2',1320000,''],['Hospedaje',(19.75+52.25)*USD+7*NIGHT,'Marrakech 2 noches reservadas (US$72) + Nápoles 2 · Amalfi 3 · Roma 2 estimadas a ~$'+Math.round(NIGHT/1000)+'k la noche'],['Gasto diario',D.reduce((s,d)=>s+d.g,0),'26 días'],['Imprevistos',742334,'']];
 const TOTAL=B.reduce((s,b)=>s+b[1],0);
 
 // nights per city (route ribbon)
